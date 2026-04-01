@@ -1,0 +1,464 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kinanti Telur - Telur Segar Langsung dari Peternak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: "#A98B76",
+              secondary: "#BFA28C",
+              background: "#F3E4C9",
+              accent: "#BABF94",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body { background-color: #F3E4C9; }
+      html { scroll-behavior: smooth; }
+
+      /* Badge cart pop */
+      .cart-badge { animation: pop 0.3s ease; }
+      @keyframes pop {
+        0%   { transform: scale(1); }
+        50%  { transform: scale(1.4); }
+        100% { transform: scale(1); }
+      }
+
+      /* Toast */
+      .toast { animation: slideIn 0.3s ease, fadeOut 0.5s ease 2.5s forwards; }
+      @keyframes slideIn {
+        from { transform: translateX(110%); opacity: 0; }
+        to   { transform: translateX(0);    opacity: 1; }
+      }
+      @keyframes fadeOut { to { opacity: 0; pointer-events: none; } }
+
+      /* Kartu produk hover */
+      .product-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+      .product-card:hover { transform: translateY(-5px); box-shadow: 0 12px 28px rgba(169,139,118,0.18); }
+
+      /* Checkout step indicator */
+      .step-indicator          { background-color: #e5e7eb; color: #9ca3af; }
+      .step-indicator.active   { background-color: #A98B76; color: white; }
+      .step-indicator.done     { background-color: #BABF94; color: #374151; }
+
+      /* Shipping & payment cards */
+      .shipping-card,
+      .payment-card { transition: border-color 0.15s, background-color 0.15s; cursor: pointer; }
+      .shipping-card.selected,
+      .payment-card.selected   { border-color: #A98B76; background-color: #fdf6ee; }
+
+      /* Tombol pilih berat */
+      .weight-btn { transition: all 0.15s ease; }
+
+      /* Animasi telur hero */
+      .egg-float {
+        animation: eggFloat 3.5s ease-in-out infinite;
+        transform-origin: center bottom;
+      }
+      @keyframes eggFloat {
+        0%   { transform: translateY(0px)   rotate(-2deg); }
+        30%  { transform: translateY(-16px) rotate(1.5deg); }
+        65%  { transform: translateY(-8px)  rotate(-1deg); }
+        100% { transform: translateY(0px)   rotate(-2deg); }
+      }
+      .egg-shadow {
+        animation: shadowPulse 3.5s ease-in-out infinite;
+      }
+      @keyframes shadowPulse {
+        0%   { transform: scaleX(1);    opacity: 0.18; }
+        30%  { transform: scaleX(0.7);  opacity: 0.07; }
+        65%  { transform: scaleX(0.82); opacity: 0.11; }
+        100% { transform: scaleX(1);    opacity: 0.18; }
+      }
+
+      /* Promo marquee */
+      .marquee-track {
+        display: flex;
+        width: max-content;
+        animation: marquee 28s linear infinite;
+      }
+      @keyframes marquee {
+        from { transform: translateX(0); }
+        to   { transform: translateX(-50%); }
+      }
+
+      /* Fade-in on scroll */
+      .fade-up { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; }
+      .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+      /* Testimoni card */
+      .testi-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+      .testi-card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(169,139,118,0.15); }
+
+      /* WA floating */
+      .wa-float { animation: waPulse 2.5s ease-in-out infinite; }
+      @keyframes waPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(37,211,102,0.5); }
+        50%       { box-shadow: 0 0 0 10px rgba(37,211,102,0); }
+      }
+
+      /* Back to top */
+      #back-to-top { transition: opacity 0.3s, transform 0.3s; }
+      #back-to-top.hidden-btn { opacity: 0; pointer-events: none; transform: translateY(10px); }
+    </style>
+  </head>
+  <body class="font-sans text-gray-800">
+
+
+    <!-- PROMO BAR -->
+    <div class="bg-accent text-gray-800 text-xs font-semibold py-2 overflow-hidden">
+      <div class="marquee-track">
+        <span class="px-8">🥚 Telur segar dipanen setiap pagi</span>
+        <span class="px-8">🚚 Pengiriman cepat ke seluruh wilayah</span>
+        <span class="px-8">✅ Tanpa bahan pengawet</span>
+        <span class="px-8">💯 Kualitas terjamin dari peternak lokal</span>
+        <span class="px-8">🌿 Pakan alami, ayam sehat</span>
+        <span class="px-8">📦 Minimum order 1 kg</span>
+        <span class="px-8">🥚 Telur segar dipanen setiap pagi</span>
+        <span class="px-8">🚚 Pengiriman cepat ke seluruh wilayah</span>
+        <span class="px-8">✅ Tanpa bahan pengawet</span>
+        <span class="px-8">💯 Kualitas terjamin dari peternak lokal</span>
+        <span class="px-8">🌿 Pakan alami, ayam sehat</span>
+        <span class="px-8">📦 Minimum order 1 kg</span>
+      </div>
+    </div>
+    <!-- ═══════════════════════════════ NAVBAR ═══════════════════════════════ -->
+    <nav class="bg-primary sticky top-0 z-50 shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+
+        <!-- Logo -->
+        <a href="#beranda" class="text-white text-xl font-bold tracking-wide flex items-center gap-2">
+          🥚 Kinanti Telur
+        </a>
+
+        <!-- Menu Desktop -->
+        <ul class="hidden md:flex items-center gap-7 text-white font-medium text-sm">
+          <li><a href="#beranda" class="hover:text-background transition">Beranda</a></li>
+          <li><a href="#produk"  class="hover:text-background transition">Produk</a></li>
+          <li><a href="#tentang" class="hover:text-background transition">Tentang</a></li>
+          <li><a href="#kontak"  class="hover:text-background transition">Kontak</a></li>
+        </ul>
+
+        <div class="flex items-center gap-3">
+          <!-- Tombol Keranjang -->
+          <button id="cart-btn" class="relative text-white hover:text-background transition" aria-label="Buka keranjang">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13l-1.5 6h13M7 13L5.4 5M10 21a1 1 0 100-2 1 1 0 000 2zm7 0a1 1 0 100-2 1 1 0 000 2z" />
+            </svg>
+            <span id="cart-count"
+              class="cart-badge absolute -top-2 -right-2 bg-accent text-gray-800 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">
+              0
+            </span>
+          </button>
+
+          <!-- Hamburger Mobile -->
+          <button id="menu-btn" class="md:hidden text-white" aria-label="Toggle menu">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="hidden md:hidden bg-primary border-t border-secondary px-4 pb-4">
+        <ul class="flex flex-col gap-3 text-white font-medium pt-3 text-sm">
+          <li><a href="#beranda" class="block hover:text-background transition">Beranda</a></li>
+          <li><a href="#produk"  class="block hover:text-background transition">Produk</a></li>
+          <li><a href="#tentang" class="block hover:text-background transition">Tentang</a></li>
+          <li><a href="#kontak"  class="block hover:text-background transition">Kontak</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- ═══════════════════════════════ HERO ═════════════════════════════════ -->
+    <section id="beranda" class="max-w-6xl mx-auto px-4 py-16 md:py-24 flex flex-col md:flex-row items-center gap-12">
+
+      <!-- Teks kiri -->
+      <div class="flex-1 text-center md:text-left">
+        <span class="inline-block bg-accent text-gray-700 text-sm font-semibold px-4 py-1 rounded-full mb-5">
+          🌿 Segar &amp; Alami
+        </span>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-primary leading-tight mb-5">
+          Telur Segar<br />Langsung dari Peternak
+        </h1>
+        <p class="text-gray-600 text-lg mb-8 max-w-md mx-auto md:mx-0 leading-relaxed">
+          Nikmati telur berkualitas tinggi, dipanen setiap hari dari peternakan lokal kami.
+          Sehat, segar, dan terpercaya untuk keluarga Anda.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
+          <a href="#produk"
+            class="bg-primary text-white px-7 py-3 rounded-full font-semibold hover:bg-secondary transition shadow-md">
+            Lihat Produk
+          </a>
+          <a href="#tentang"
+            class="border-2 border-primary text-primary px-7 py-3 rounded-full font-semibold hover:bg-primary hover:text-white transition">
+            Tentang Kami
+          </a>
+        </div>
+      </div>
+
+      <!-- Ilustrasi kanan -->
+      <div class="flex-1 flex justify-center">
+        <div class="relative w-72 h-72 md:w-96 md:h-96">
+          <!-- Lingkaran dekoratif -->
+          <div class="absolute inset-0 bg-secondary rounded-full opacity-30"></div>
+          <div class="absolute inset-6 bg-accent rounded-full opacity-20"></div>
+          <!-- Gambar telur animasi -->
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-1 p-8">
+            <img src="telur.png" alt="Telur Segar Kinanti"
+              class="egg-float w-4/5 object-contain drop-shadow-2xl" />
+            <div class="egg-shadow w-2/5 h-2.5 bg-secondary rounded-full blur-sm"></div>
+          </div>
+          <!-- Dekorasi sudut -->
+          <div class="absolute top-4 right-4 text-4xl animate-bounce select-none">🐔</div>
+          <div class="absolute bottom-6 left-4 text-3xl select-none">🌾</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════ STATS BAR ════════════════════════════ -->
+    <div class="bg-primary text-white py-7">
+      <div class="max-w-6xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div><p class="text-3xl font-bold">500+</p><p class="text-sm opacity-80 mt-1">Pelanggan Puas</p></div>
+        <div><p class="text-3xl font-bold">5</p><p class="text-sm opacity-80 mt-1">Jenis Produk</p></div>
+        <div><p class="text-3xl font-bold">100%</p><p class="text-sm opacity-80 mt-1">Segar Setiap Hari</p></div>
+        <div><p class="text-3xl font-bold">5★</p><p class="text-sm opacity-80 mt-1">Rating Pelanggan</p></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ PRODUK ═══════════════════════════════ -->
+    <section id="produk" class="max-w-6xl mx-auto px-4 py-16">
+      <div class="text-center mb-10">
+        <h2 class="text-3xl font-bold text-primary mb-2">Produk Kami</h2>
+        <p class="text-gray-500">Pilih telur segar berkualitas, tentukan beratnya, langsung pesan</p>
+      </div>
+      <!-- Grid: 1 col mobile → 2 col tablet → 3 col lg → 5 col xl -->
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+        <!-- Diisi oleh JavaScript -->
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════ CART MODAL ═══════════════════════════ -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+      <div class="absolute inset-0 bg-black bg-opacity-50" id="cart-overlay"></div>
+      <div class="absolute right-0 top-0 h-full w-full max-w-md bg-background shadow-2xl flex flex-col">
+
+        <!-- Header cart -->
+        <div class="bg-primary text-white px-6 py-4 flex items-center justify-between flex-shrink-0">
+          <h2 class="text-lg font-bold">🛒 Keranjang Belanja</h2>
+          <button id="close-cart" class="text-white hover:text-background text-3xl leading-none">&times;</button>
+        </div>
+
+        <!-- Item list -->
+        <div id="cart-items" class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+          <!-- Diisi JS -->
+        </div>
+
+        <!-- Footer cart -->
+        <div class="border-t border-secondary px-6 py-4 bg-white flex-shrink-0">
+          <div class="flex justify-between items-center mb-4">
+            <span class="font-semibold text-gray-700">Total:</span>
+            <span id="cart-total" class="text-xl font-bold text-primary">Rp 0</span>
+          </div>
+          <a href="#pemesanan" id="checkout-btn"
+            class="block w-full bg-primary text-white text-center py-3 rounded-full font-semibold hover:bg-secondary transition">
+            Lanjut Pesan →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ FORM PEMESANAN ═══════════════════════ -->
+    <section id="pemesanan" class="bg-white py-16">
+      <div class="max-w-xl mx-auto px-4">
+        <div class="text-center mb-8">
+          <h2 class="text-3xl font-bold text-primary mb-2">Form Pemesanan</h2>
+          <p class="text-gray-500">Isi data Anda untuk melanjutkan ke pengiriman &amp; pembayaran</p>
+        </div>
+        <form id="order-form" class="bg-background rounded-2xl shadow-md p-8 space-y-5" novalidate>
+
+          <div>
+            <label for="nama" class="block text-sm font-semibold text-gray-700 mb-1">Nama Lengkap</label>
+            <input type="text" id="nama" placeholder="Masukkan nama lengkap"
+              class="w-full border border-secondary rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary bg-white" />
+            <p id="nama-error" class="text-red-500 text-xs mt-1 hidden">Nama wajib diisi.</p>
+          </div>
+
+          <div>
+            <label for="alamat" class="block text-sm font-semibold text-gray-700 mb-1">Alamat Pengiriman</label>
+            <textarea id="alamat" rows="3" placeholder="Masukkan alamat lengkap"
+              class="w-full border border-secondary rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary bg-white resize-none"></textarea>
+            <p id="alamat-error" class="text-red-500 text-xs mt-1 hidden">Alamat wajib diisi.</p>
+          </div>
+
+          <div>
+            <label for="hp" class="block text-sm font-semibold text-gray-700 mb-1">Nomor HP / WhatsApp</label>
+            <input type="tel" id="hp" placeholder="Contoh: 08123456789"
+              class="w-full border border-secondary rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary bg-white" />
+            <p id="hp-error" class="text-red-500 text-xs mt-1 hidden">Nomor HP wajib diisi (minimal 10 digit).</p>
+          </div>
+
+          <!-- Ringkasan pesanan (muncul otomatis jika cart terisi) -->
+          <div id="order-summary" class="bg-white rounded-xl p-4 border border-secondary hidden">
+            <p class="font-semibold text-gray-700 mb-2 text-sm">Ringkasan Pesanan:</p>
+            <div id="summary-items" class="text-sm text-gray-600 space-y-1"></div>
+            <div class="border-t border-secondary mt-3 pt-2 flex justify-between font-bold text-primary">
+              <span>Subtotal</span>
+              <span id="summary-total">Rp 0</span>
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full bg-primary text-white py-3 rounded-full font-semibold hover:bg-secondary transition shadow-md text-base">
+            Lanjut ke Pengiriman →
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════ CHECKOUT MODAL ═══════════════════════ -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+      <div class="absolute inset-0 bg-black bg-opacity-60" id="checkout-overlay"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+
+        <!-- Header -->
+        <div class="bg-primary text-white px-6 py-4 rounded-t-2xl flex items-center justify-between">
+          <h2 class="text-lg font-bold">Selesaikan Pesanan</h2>
+          <button id="close-checkout" class="text-white hover:text-background text-3xl leading-none">&times;</button>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="flex items-center px-8 pt-5 pb-3">
+          <div class="flex items-center gap-2">
+            <span id="step-1-ind" class="step-indicator w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all">1</span>
+            <span class="text-xs text-gray-500 font-medium">Pengiriman</span>
+          </div>
+          <div class="flex-1 h-px bg-gray-200 mx-2"></div>
+          <div class="flex items-center gap-2">
+            <span id="step-2-ind" class="step-indicator w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all">2</span>
+            <span class="text-xs text-gray-500 font-medium">Pembayaran</span>
+          </div>
+          <div class="flex-1 h-px bg-gray-200 mx-2"></div>
+          <div class="flex items-center gap-2">
+            <span id="step-3-ind" class="step-indicator w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all">3</span>
+            <span class="text-xs text-gray-500 font-medium">Konfirmasi</span>
+          </div>
+        </div>
+
+        <!-- Step 1: Jasa Kirim -->
+        <div id="step-1" class="px-6 py-4">
+          <p class="font-semibold text-gray-700 mb-3">Pilih Jasa Pengiriman</p>
+          <div class="space-y-2" id="shipping-options"></div>
+          <p id="shipping-error" class="text-red-500 text-xs mt-2 hidden">Pilih jasa pengiriman terlebih dahulu.</p>
+          <button id="btn-to-payment" class="mt-5 w-full bg-primary text-white py-3 rounded-full font-semibold hover:bg-secondary transition">
+            Lanjut ke Pembayaran →
+          </button>
+        </div>
+
+        <!-- Step 2: Pembayaran -->
+        <div id="step-2" class="px-6 py-4 hidden">
+          <p class="font-semibold text-gray-700 mb-3">Pilih Metode Pembayaran</p>
+          <div class="space-y-2" id="payment-options"></div>
+          <p id="payment-error" class="text-red-500 text-xs mt-2 hidden">Pilih metode pembayaran terlebih dahulu.</p>
+          <div class="flex gap-3 mt-5">
+            <button id="btn-back-shipping" class="flex-1 border-2 border-primary text-primary py-3 rounded-full font-semibold hover:bg-primary hover:text-white transition">← Kembali</button>
+            <button id="btn-to-confirm"   class="flex-1 bg-primary text-white py-3 rounded-full font-semibold hover:bg-secondary transition">Lihat Ringkasan →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Konfirmasi -->
+        <div id="step-3" class="px-6 py-4 hidden">
+          <p class="font-semibold text-gray-700 mb-3">Ringkasan Pesanan</p>
+          <div id="confirm-detail" class="bg-background rounded-xl p-4 space-y-2 text-sm text-gray-700"></div>
+          <div class="flex gap-3 mt-5">
+            <button id="btn-back-payment"  class="flex-1 border-2 border-primary text-primary py-3 rounded-full font-semibold hover:bg-primary hover:text-white transition">← Kembali</button>
+            <button id="btn-confirm-order" class="flex-1 bg-primary text-white py-3 rounded-full font-semibold hover:bg-secondary transition">✅ Konfirmasi Pesanan</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════ TENTANG ══════════════════════════════ -->
+    <section id="tentang" class="max-w-6xl mx-auto px-4 py-16">
+      <div class="flex flex-col md:flex-row items-center gap-12">
+
+        <!-- Ilustrasi -->
+        <div class="flex-1 flex justify-center">
+          <img src="foto-tentang.png" alt="Peternakan Kinanti Telur"
+            class="rounded-3xl shadow-lg w-full max-w-sm object-cover" />
+        </div>
+        <!-- Teks -->
+        <div class="flex-1">
+          <h2 class="text-3xl font-bold text-primary mb-4">Tentang Kinanti Telur</h2>
+          <p class="text-gray-600 mb-4 leading-relaxed">
+            Kinanti Telur adalah usaha peternakan lokal yang berdiri sejak 2018, berlokasi di Jawa Tengah.
+            Kami berkomitmen menghadirkan telur segar berkualitas tinggi langsung dari kandang ke meja makan Anda.
+          </p>
+          <p class="text-gray-600 mb-4 leading-relaxed">
+            Setiap telur dipanen setiap pagi, tanpa bahan pengawet, dan diproses secara higienis.
+            Ayam-ayam kami dibesarkan dengan pakan alami dan lingkungan yang sehat.
+          </p>
+          <p class="text-gray-600 leading-relaxed">
+            Lebih dari 500 keluarga telah mempercayakan kebutuhan telur mereka kepada Kinanti Telur.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <span class="bg-accent text-gray-700 px-4 py-2 rounded-full text-sm font-medium">✅ Tanpa Pengawet</span>
+            <span class="bg-accent text-gray-700 px-4 py-2 rounded-full text-sm font-medium">🌿 Pakan Alami</span>
+            <span class="bg-accent text-gray-700 px-4 py-2 rounded-full text-sm font-medium">🚚 Pengiriman Cepat</span>
+            <span class="bg-accent text-gray-700 px-4 py-2 rounded-full text-sm font-medium">💯 Terjamin Segar</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+    <footer id="kontak" class="bg-primary text-white">
+      <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <div>
+          <h3 class="text-xl font-bold mb-3">🥚 Kinanti Telur</h3>
+          <p class="text-sm opacity-80 leading-relaxed">
+            Telur segar berkualitas langsung dari peternak lokal. Sehat, alami, dan terpercaya.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-semibold mb-3">Kontak</h3>
+          <ul class="space-y-2 text-sm opacity-80">
+            <li>📍 RW.rt1/1, Klegen, Karangkonang, Kec. Winong, Kabupaten Pati, Jawa Tengah 59181</li>
+            <li>📞 0852-9067-5575</li>
+            <li>✉️ kinantitelur@email.com</li>
+            <li>🕐 Senin–Sabtu, 07.00–17.00</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-semibold mb-3">Ikuti Kami</h3>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://www.instagram.com/kinn.ups/" target="_blank" rel="noopener noreferrer" class="bg-secondary hover:bg-background hover:text-primary transition px-4 py-2 rounded-full text-sm font-medium">📸 Instagram</a>
+            <a href="https://wa.me/6285290675575" target="_blank" rel="noopener noreferrer" class="bg-secondary hover:bg-background hover:text-primary transition px-4 py-2 rounded-full text-sm font-medium">💬 WhatsApp</a>
+            <a href="#" class="bg-secondary opacity-50 cursor-not-allowed px-4 py-2 rounded-full text-sm font-medium">Facebook (segera)</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-secondary text-center py-4 text-sm opacity-60">
+        &copy; 2024 Kinanti Telur. Semua hak dilindungi.
+      </div>
+    </footer>
+
+    <!-- Toast container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-2 pointer-events-none"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
